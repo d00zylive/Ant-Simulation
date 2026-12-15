@@ -306,7 +306,7 @@ def load_json(file_path: str, ignore_paths:bool = False, ignore_ants:bool = Fals
     with open(file_path, "r") as f:
         graph = json.load(f)
         
-    bounds: tuple[float,float,float,float]|None = tuple([graph["bounds"][key] for key in ["minlat","minlon","maxlat","maxlon"]]) if "bounds" in graph.keys() else None
+    bounds:tuple[float,float,float,float]|None = tuple([graph["bounds"][key] for key in ["minlat","minlon","maxlat","maxlon"]]) if "bounds" in graph.keys() else None
     
     nodes:dict[int,Node] = {node["id"]:Node(id=node["id"],x=node["x"],y=node["y"],facility=node["facility"],connections=node["connections"]) for node in graph["nodes"]}
         
@@ -330,7 +330,7 @@ if __name__ == "__main__":
         completed_nodes.append(node.id)
     print("Initiated paths")
     for nest in nests:
-        for _ in range(random.randint(math.floor(TOTALANTS//len(nests)),math.ceil(TOTALANTS//len(nests))) if USETOTALANTS else random.randint(*ANTSPERNEST)):
+        for _ in range(math.floor(TOTALANTS/len(nests))+(1 if random.random()<=math.ceil((TOTALANTS/len(nests))%1) else 0) if USETOTALANTS else random.randint(*ANTSPERNEST)):
             ants.append(Ant(origin=nest))
     print("Initiated ants")
     
