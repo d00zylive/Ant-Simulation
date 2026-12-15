@@ -44,9 +44,7 @@ SIMSPEED = 100
 ANTSPEED = 0.0001*SIMSPEED/FRAMERATE # degrees per second
 WANDERCHANCE = 0.0075 # chance for every node to ignore pheromones
 FOREIGN_MULT = 0.000001 # The weight multiplier of foreign pheromones
-REVERSEMODIFIER = 0
-RETAINRATE = 0.995 # factor per meter (only accurate around the equator)
-NEEDGROWTH = 1 # need gain (arbitrary number) per tick
+RETAINRATE = 0.995**(40075017/360) # factor per meter (only accurate around the equator)
 PHEROMONERESET = 1 # the amount of pheromones an ant gets from using a facility 
 EVAPORATIONRATE = 0.995**(SIMSPEED/FRAMERATE) # the factor of pheromones that evaporate every second
 
@@ -206,7 +204,7 @@ class Ant:
 
     def step(self, speed:float = ANTSPEED) -> None:
         for need in self.needs.keys():
-            self.needs[need] += NEEDGROWTH
+            self.needs[need] += 1
                 
         if self.goal is None:
             self.goal = self.get_highest_need()
@@ -286,7 +284,7 @@ class Ant:
     def drop_pheromones(self, path: Path, retain_rate:float = RETAINRATE) -> None:
         assert path is not None
         for pheromone in self.pheromones.keys():
-            drop_amount = self.pheromones[pheromone]*(1-retain_rate**((path.get_length()*40075017)/360))
+            drop_amount = self.pheromones[pheromone]*(1-retain_rate**(path.get_length()))
             self.pheromones[pheromone] -= drop_amount
             path.increase_pheromones((pheromone,self.nest), drop_amount)
         
