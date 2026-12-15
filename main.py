@@ -17,7 +17,7 @@ def initiate_ant_pheromone_dict(value:float = 0, nest:int|None = None) -> dict[s
     pheromones:dict[str,float] = {}
     if nest is not None:
         for pheromone in PHEROMONES:
-            pheromones[pheromone] = value if pheromone != "nest" else PHEROMONERESET
+            pheromones[pheromone] = value if pheromone != "nest" else 1
     return pheromones
 
 FRAMERATE = 30
@@ -45,7 +45,6 @@ ANTSPEED = 0.0001*SIMSPEED/FRAMERATE # degrees per second
 WANDERCHANCE = 0.0075 # chance for every node to ignore pheromones
 FOREIGN_MULT = 0.000001 # The weight multiplier of foreign pheromones
 RETAINRATE = 0.995**(40075017/360) # factor per meter (only accurate around the equator)
-PHEROMONERESET = 1 # the amount of pheromones an ant gets from using a facility 
 EVAPORATIONRATE = 0.995**(SIMSPEED/FRAMERATE) # the factor of pheromones that evaporate every second
 
 nodes: dict[int, Node] = {}
@@ -279,7 +278,7 @@ class Ant:
         facility = nodes[node].facility
         assert facility is not None
         self.needs[facility] = 0
-        self.pheromones[facility] = PHEROMONERESET
+        self.pheromones[facility] = 1
 
     def drop_pheromones(self, path: Path, retain_rate:float = RETAINRATE) -> None:
         assert path is not None
