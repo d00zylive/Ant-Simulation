@@ -34,22 +34,21 @@ PATHWIDTH = 2
 ANTSIZE = 8
 
 
-GENERATEGRAPH = False
-GRAPHFILE = os.path.join(os.path.dirname(__file__),"City.json")
+GRAPHFILE = os.path.join(os.path.dirname(__file__),"city.json")
 USETOTALANTS = True
 ANTSPERNEST = (1,1)
 TOTALANTS = 1000
 NESTCHANCE = 0.1
 
-SIMSPEED = 1000
+SIMSPEED = 100
 ANTSPEED = 0.0001*SIMSPEED/FRAMERATE # degrees per second
-WANDERCHANCE = 0.005 # chance for every node to ignore pheromones
+WANDERCHANCE = 0.0075 # chance for every node to ignore pheromones
 FOREIGN_MULT = 0.000001 # The weight multiplier of foreign pheromones
 REVERSEMODIFIER = 0
 RETAINRATE = 0.995 # factor per meter (only accurate around the equator)
-NEEDGROWTH = 1 # need (arbitrary number) gain per second
+NEEDGROWTH = 1 # need gain (arbitrary number) per tick
 PHEROMONERESET = 1 # the amount of pheromones an ant gets from using a facility 
-EVAPORATIONRATE = 0.995**(1*SIMSPEED/FRAMERATE) # the factor of pheromones that evaporate every second
+EVAPORATIONRATE = 0.995**(SIMSPEED/FRAMERATE) # the factor of pheromones that evaporate every second
 
 nodes: dict[int, Node] = {}
 paths: dict[tuple[int,int],Path] = {}
@@ -95,7 +94,7 @@ class Path:
         end = self.fetch_destination()
         # ramp = lambda x: round(255-(1/(path_colour_ramp*((x/self.get_length())+1/(path_colour_ramp*255))))) if x != 0 else 0 #lambda x: min(x/(self.get_length()*10),255)#
         red = round(255-(1/(path_colour_ramp*((self.get_pheromone(("nest",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else 0
-        green:int = round(255-(1/(path_colour_ramp*((self.get_pheromone(("store",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else round(((self.times_used/most_uses)**(1/4))*255)
+        green:int = round(255-(1/(path_colour_ramp*((self.get_pheromone(("store",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else round(((self.times_used/most_uses)**(1/6))*255)
         pygame.draw.line(surface, color=(red,green,0), start_pos=((start[0]-origin[0])*scale,surface.get_height()-(start[1]-origin[1])*scale), end_pos=((end[0]-origin[0])*scale,surface.get_height()-(end[1]-origin[1])*scale), width=PATHWIDTH)
 
     def get_pheromone(self, type: tuple[str,int], foreign_mult:float = 0, adjusted:bool = True) -> float:
@@ -223,7 +222,7 @@ class Ant:
                 self.utilise_facility(self.destination)
             else:
                 self.distance -= path.get_length()
-                previous_node = self.origin if self.goal != nodes[self.destination].facility and self.goal != self.destination else None
+                previous_node = self.origin if self.goal != nodes[self.destination].facility and (self.goal != "nest" or self.destination != self.nest) and self.goal != self.destination else None
                 self.origin = self.destination
                 self.choose_destination(previous_node=previous_node)
                 path = get_path(self.origin, self.destination)
@@ -317,75 +316,29 @@ def load_json(file_path: str, ignore_paths:bool = False, ignore_ants:bool = Fals
     return nodes,bounds
           
 if __name__ == "__main__":
-    if GENERATEGRAPH:
-        node_amount = random.randint(100,200)
-        path_amount = random.randint(node_amount,max(min(round(node_amount*1.5),(node_amount*(node_amount-1))//2),node_amount))
-        for i in range(node_amount):
-            if i < len(PHEROMONES):
-                facility = PHEROMONES[i]
-            elif i == len(PHEROMONES):
-                facility = "nest"
-            else:
-                facility = random.choices(population=[*PHEROMONES,"nest",None],
-                                        weights=[1 if i != len(PHEROMONES)+1 else node_amount*0.5
-                                                for i in range(len(PHEROMONES)+2)])[0]
-            nodes[i] = Node(id=i,
-                            x=random.random()*(WIDTH-2*MARGIN)+MARGIN,
-                            y=random.random()*(HEIGHT-2*MARGIN)+MARGIN,
-                            facility=facility,
-                            connections=[])
-        print("Initiated nodes")
-        for node in nodes.values():
-            if node.facility == "nest":
+    nodes,bounds = load_json(GRAPHFILE, ignore_paths=True, ignore_ants=True)
+    print("Loaded json")
+    for node in nodes.values():
+        if node.facility == "nest":
+            if random.random() < NESTCHANCE:
                 nests.append(node.id)
-        print("Collected nests")
-        for i in range(path_amount):
-            node1 = random.randint(0, node_amount-1)
-            while len(nodes[node1].connections) >= (path_amount/node_amount)*3:
-                node1 = random.randint(0, node_amount-1)
-            node2 = random.randint(0, node_amount-1)
-            while node1 == node2 or node2 in nodes[node1].connections:
-                node2 = random.randint(0, node_amount-1)
-            nodes[node1].connections.append(node2)
-            nodes[node2].connections.append(node1)
-            paths[(node1,node2)] = Path(origin=node1,destination=node2)
-        for node in nodes.values():
-            if len(node.connections) == 0:
-                node2 = random.randint(0, node_amount-1)
-                while node.id == node2:
-                    node2 = random.randint(0, node_amount-1)
-                node.connections.append(node2)
-                nodes[node2].connections.append(node.id)
-                pheromones = initiate_path_pheromone_dict()
-                paths[(node.id,node2)] = Path(origin=node.id,destination=node2,pheromones=pheromones)
-        print("Initiated paths")
-        for nest in nests:
-            for _ in range(TOTALANTS//len(nests) if USETOTALANTS else random.randint(*ANTSPERNEST)):
-                ants.append(Ant(origin=nest))
-        print("Initiated ants")
-    else:
-        nodes,bounds = load_json(GRAPHFILE, ignore_paths=True, ignore_ants=True)
-        print("Loaded json")
-        for node in nodes.values():
-            if node.facility == "nest":
-                if random.random() < NESTCHANCE:
-                    nests.append(node.id)
-                else:
-                    node.facility = None
-        print("Collected nests")
-        completed_nodes: list[int] = []
-        for node in nodes.values():
-            for connection in node.connections:
-                if connection not in completed_nodes:
-                    paths[(node.id,connection)] = Path(origin=node.id,destination=connection)
-            completed_nodes.append(node.id)
-        print("Initiated paths")
-        for nest in nests:
-            for _ in range(random.randint(math.floor(TOTALANTS//len(nests)),math.ceil(TOTALANTS//len(nests))) if USETOTALANTS else random.randint(*ANTSPERNEST)):
-                ants.append(Ant(origin=nest))
-        print("Initiated ants")
+            else:
+                node.facility = None
+    print("Collected nests")
+    completed_nodes: list[int] = []
+    for node in nodes.values():
+        for connection in node.connections:
+            if connection not in completed_nodes:
+                paths[(node.id,connection)] = Path(origin=node.id,destination=connection)
+        completed_nodes.append(node.id)
+    print("Initiated paths")
+    for nest in nests:
+        for _ in range(random.randint(math.floor(TOTALANTS//len(nests)),math.ceil(TOTALANTS//len(nests))) if USETOTALANTS else random.randint(*ANTSPERNEST)):
+            ants.append(Ant(origin=nest))
+    print("Initiated ants")
+    
     pygame.init()
-    if bounds is None or GENERATEGRAPH:
+    if bounds is None:
         screen = pygame.display.set_mode((WIDTH,HEIGHT))
         origin = (0,0)
         scale = 1
@@ -444,5 +397,3 @@ if __name__ == "__main__":
         if not pause: evaporation *= EVAPORATIONRATE
     
     pygame.quit()
-    if GENERATEGRAPH:
-        write_json(os.path.join(os.path.dirname(__file__), GRAPHFILE), nodes=list(nodes.values()))#, paths=paths, ants=ants)
