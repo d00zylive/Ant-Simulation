@@ -41,7 +41,7 @@ ANTSPERNEST = (1,1)
 TOTALANTS = 1000
 NESTCHANCE = 0.1
 
-SIMSPEED = 1
+SIMSPEED = 100
 ANTSPEED = 0.0001*SIMSPEED/FRAMERATE # degrees per second
 WANDERCHANCE = 0.0075 # chance for every node to ignore pheromones
 FOREIGN_MULT = 0.000001 # The weight multiplier of foreign pheromones
@@ -187,7 +187,7 @@ class Ant:
             origin = nodes[self.origin]
             destination = nodes[self.destination]
             fraction_traveled = self.distance/math.sqrt((origin.x-destination.x)**2+(origin.y-destination.y)**2)
-            if fraction_traveled <= 1:
+            if fraction_traveled <   1:
                 x = origin.x+fraction_traveled*(destination.x-origin.x)
                 y = origin.y+fraction_traveled*(destination.y-origin.y)
             else:
