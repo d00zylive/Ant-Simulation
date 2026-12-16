@@ -388,8 +388,9 @@ if __name__ == "__main__":
         for path in paths.values():
             if path.times_used > most_uses:
                 most_uses = path.times_used
-        for path in paths.values():
-            path.draw(screen, most_uses=most_uses, origin=origin, scale=scale)
+        if nest_filter is None:
+            for path in paths.values():
+                path.draw(screen, most_uses=most_uses, origin=origin, scale=scale)
         for ant in ants:
             if not pause: ant.step()
             if render_ants and (nest_filter is None or ant.nest == nest_filter): ant.draw(screen, origin=origin, scale=scale)
