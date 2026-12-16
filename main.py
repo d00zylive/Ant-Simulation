@@ -384,7 +384,8 @@ if __name__ == "__main__":
         screen.fill((255,255,255) if white_background else (0,0,0))
         
         for node in nodes.values():
-            node.draw(screen, origin=origin, scale=scale, highlight=(nest_filter is not None and node.id==nest_filter))
+            if node.facility != "nest" or node.id==nest_filter:
+                node.draw(screen, origin=origin, scale=scale)
         for path in paths.values():
             if path.times_used > most_uses:
                 most_uses = path.times_used
