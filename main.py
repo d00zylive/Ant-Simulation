@@ -330,7 +330,7 @@ if __name__ == "__main__":
         completed_nodes.append(node.id)
     print("Initiated paths")
     for nest in nests:
-        for _ in range(math.floor(TOTALANTS/len(nests))+(1 if random.random()<=math.ceil((TOTALANTS/len(nests))%1) else 0) if USETOTALANTS else random.randint(*ANTSPERNEST)):
+        for _ in range(math.floor(TOTALANTS/len(nests))+(1 if random.random()<=((TOTALANTS/len(nests))%1) else 0) if USETOTALANTS else random.randint(*ANTSPERNEST)):
             ants.append(Ant(origin=nest))
     print("Initiated ants")
     
