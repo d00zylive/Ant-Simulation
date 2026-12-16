@@ -3,6 +3,7 @@ import random
 import pygame
 import json
 import os
+import sys
 
 PHEROMONES: list[str] = ["nest","store"]
 
@@ -350,7 +351,7 @@ if __name__ == "__main__":
         origin = (bounds[1]+(MARGIN/scale),bounds[0]+(MARGIN/scale))
     clock = pygame.time.Clock()
     running = True
-    evaporation:float = float("1.7976931348623157e+308")
+    evaporation:float = sys.float_info.max
     
     render_ants:bool = True
     pause:bool = False
