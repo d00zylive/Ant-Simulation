@@ -148,8 +148,7 @@ class Node:
         return f"Node(id={self.id},x={self.x},y={self.y},facility={self.facility},connections={self.connections})"
     
     def draw(self, surface: pygame.Surface, origin:tuple[float,float] = (0,0), scale:float = 1, highlight:bool = False):
-        if self.facility is not None:
-            pygame.draw.circle(surface=surface, color=NODECOLOURS[self.facility] if self.facility != "nest" else (255,0,255 if highlight else 0),center=((self.x-origin[0])*scale,surface.get_height()-(self.y-origin[1])*scale),radius=NODERADIUS)
+        pygame.draw.circle(surface=surface, color=NODECOLOURS[self.facility] if self.facility != "nest" else (255,0,255 if highlight else 0),center=((self.x-origin[0])*scale,surface.get_height()-(self.y-origin[1])*scale),radius=NODERADIUS)
     
     def get_paths(self) -> list[Path]:
         path_objects: list[Path] = []
@@ -384,7 +383,7 @@ if __name__ == "__main__":
         screen.fill((255,255,255) if white_background else (0,0,0))
         
         for node in nodes.values():
-            if node.facility != "nest" or node.id==nest_filter:
+            if node.facility is not None and (node.facility != "nest" or node.id==nest_filter):
                 node.draw(screen, origin=origin, scale=scale)
         for path in paths.values():
             if path.times_used > most_uses:
