@@ -357,6 +357,7 @@ if __name__ == "__main__":
     pause:bool = False
     nest_filter:int|None = None
     white_background:bool = True
+    most_uses = 1
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -384,7 +385,6 @@ if __name__ == "__main__":
         
         for node in nodes.values():
             node.draw(screen, origin=origin, scale=scale, highlight=(nest_filter is not None and node.id==nest_filter))
-        most_uses = 1
         for path in paths.values():
             if path.times_used > most_uses:
                 most_uses = path.times_used
