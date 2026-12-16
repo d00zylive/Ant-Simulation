@@ -101,9 +101,7 @@ class Path:
                 return self.pheromones[type]*evaporation if adjusted else self.pheromones[type]
             else:
                 pheromone_sum:float = self.pheromones[type]
-                for nest in nests:
-                    if nest != type[1]:
-                        pheromone_sum += self.pheromones[type[0],nest]*foreign_mult
+                pheromone_sum += sum(self.pheromones[type[0],nest] for nest in nests if nest != type[1])*foreign_mult
                 return pheromone_sum*evaporation if adjusted else pheromone_sum
         else:
             print("WARNING: Pheromone not recognised. Returning 0")
@@ -233,7 +231,11 @@ class Ant:
             self.goal = need
         assert need is not None
         connected_paths = nodes[self.origin].get_paths()
-        if random.random() >= WANDERCHANCE:
+        if previous_node is not None and len(connected_paths) > 1:
+            previous_path = get_path(self.origin, previous_node)
+            assert previous_path is not None
+            connected_paths.remove(previous_path)
+        if random.random() >= wander_chance:
             path_weights: list[float] = []
             weight_sum: float = 0
             for path in connected_paths:
@@ -250,10 +252,6 @@ class Ant:
             if weight_sum > 0 and not math.isinf(weight_sum):
                 chosen_path: Path|None = random.choices(connected_paths, weights=path_weights)[0]
             else:
-                if len(connected_paths) > 1 and previous_node is not None:
-                    previous_path = get_path(self.origin, previous_node)
-                    assert previous_path is not None
-                    connected_paths.remove(previous_path)
                 chosen_path: Path|None = random.choice(connected_paths)
         else:
             chosen_path: Path|None = random.choice(connected_paths)
