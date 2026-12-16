@@ -35,7 +35,7 @@ PATHWIDTH = 2
 ANTSIZE = 8
 
 
-GRAPHFILE = os.path.join(os.path.dirname(__file__),"city.json")
+GRAPHFILE = os.path.join(os.path.dirname(__file__),"quarter.json")
 USETOTALANTS = True
 ANTSPERNEST = (1,1)
 TOTALANTS = 1000
@@ -92,7 +92,7 @@ class Path:
         end = self.fetch_destination()
         # ramp = lambda x: round(255-(1/(path_colour_ramp*((x/self.get_length())+1/(path_colour_ramp*255))))) if x != 0 else 0 #lambda x: min(x/(self.get_length()*10),255)#
         red = round(255-(1/(path_colour_ramp*((self.get_pheromone(("nest",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else 0
-        green:int = round(255-(1/(path_colour_ramp*((self.get_pheromone(("store",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else round(((self.times_used/most_uses)**(1/6))*255)
+        green:int = round(255-(1/(path_colour_ramp*((self.get_pheromone(("store",nest_filter))/self.get_length())+1/(path_colour_ramp*255))))) if nest_filter is not None else round(((self.times_used/most_uses)**(1/path_colour_ramp))*255)
         pygame.draw.line(surface, color=(red,green,0), start_pos=((start[0]-origin[0])*scale,surface.get_height()-(start[1]-origin[1])*scale), end_pos=((end[0]-origin[0])*scale,surface.get_height()-(end[1]-origin[1])*scale), width=PATHWIDTH)
 
     def get_pheromone(self, type: tuple[str,int], foreign_mult:float = 0, adjusted:bool = True) -> float:
@@ -356,6 +356,7 @@ if __name__ == "__main__":
     render_ants:bool = True
     pause:bool = False
     nest_filter:int|None = None
+    white_background:bool = True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -376,7 +377,10 @@ if __name__ == "__main__":
                         nest_filter = None
                 elif event.key == pygame.K_SPACE:
                     pause = not pause
-        screen.fill((255,255,255))
+                elif event.key == pygame.K_b:
+                    white_background = not white_background
+                    
+        screen.fill((255,255,255) if white_background else (0,0,0))
         
         for node in nodes.values():
             node.draw(screen, origin=origin, scale=scale, highlight=(nest_filter is not None and node.id==nest_filter))
