@@ -41,7 +41,7 @@ ANTSPERNEST = (1,1)
 TOTALANTS = 1000
 NESTCHANCE = 0.1
 
-SIMSPEED = 100
+SIMSPEED = 1
 ANTSPEED = 0.0001*SIMSPEED/FRAMERATE # degrees per second
 WANDERCHANCE = 0.0075 # chance for every node to ignore pheromones
 FOREIGN_MULT = 0.000001 # The weight multiplier of foreign pheromones
@@ -383,7 +383,7 @@ if __name__ == "__main__":
         screen.fill((255,255,255) if white_background else (0,0,0))
         
         for node in nodes.values():
-            if node.facility is not None and (node.facility != "nest" or node.id==nest_filter):
+            if node.facility is not None and (nest_filter is None or node.facility != "nest" or node.id==nest_filter):
                 node.draw(screen, origin=origin, scale=scale)
         for path in paths.values():
             if path.times_used > most_uses:
